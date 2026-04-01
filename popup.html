@@ -1,0 +1,359 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>LinkedIn Note Generator</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --blue:       #0a66c2;
+      --blue-dark:  #004182;
+      --blue-light: #e8f0fb;
+      --green:      #057642;
+      --red:        #cc1016;
+      --gray-1:     #1d2226;
+      --gray-2:     #444;
+      --gray-3:     #888;
+      --gray-4:     #e2e5e8;
+      --gray-5:     #f3f6f8;
+      --radius:     10px;
+    }
+
+    body {
+      width: 480px;
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      font-size: 14px;
+      color: var(--gray-1);
+      background: #fff;
+    }
+
+    /* ── Header ── */
+    header {
+      background: var(--blue);
+      padding: 14px 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .header-left { display: flex; align-items: center; gap: 10px; }
+    .header-left h1 { font-size: 16px; font-weight: 700; color: #fff; }
+    .header-left p  { font-size: 11px; color: rgba(255,255,255,.7); margin-top: 1px; }
+
+    .tab-pills {
+      display: flex; gap: 4px;
+      background: rgba(255,255,255,.15);
+      padding: 3px; border-radius: 20px;
+    }
+    .tab-pill {
+      padding: 4px 12px; border: none; background: none;
+      color: rgba(255,255,255,.75); font-size: 12px; font-weight: 600;
+      border-radius: 16px; cursor: pointer;
+      transition: background .15s, color .15s;
+    }
+    .tab-pill.active { background: #fff; color: var(--blue); }
+
+    /* ── Panels ── */
+    .panel { display: none; }
+    .panel.active { display: flex; flex-direction: column; gap: 14px; padding: 16px 18px; }
+
+    /* ── Not on LinkedIn ── */
+    #not-on-linkedin {
+      display: none; flex-direction: column; align-items: center;
+      gap: 10px; padding: 32px 0; color: var(--gray-3);
+      text-align: center; font-size: 13px; line-height: 1.5;
+    }
+    #not-on-linkedin .big-icon { font-size: 40px; }
+
+    /* ── Profile card ── */
+    #profile-card {
+      display: none;
+      background: var(--gray-5); border: 1px solid var(--gray-4);
+      border-radius: var(--radius); padding: 12px 14px;
+      gap: 10px; align-items: center;
+    }
+    .profile-avatar {
+      width: 44px; height: 44px; border-radius: 50%;
+      background: var(--blue-light); display: flex;
+      align-items: center; justify-content: center;
+      font-size: 18px; font-weight: 700; color: var(--blue); flex-shrink: 0;
+    }
+    .profile-info { flex: 1; min-width: 0; }
+    .profile-info strong { display: block; font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .profile-info .headline { font-size: 12px; color: var(--gray-2); display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .profile-info .company  { font-size: 11px; color: var(--gray-3); }
+
+    /* ── Section label ── */
+    .section-label {
+      font-size: 11px; font-weight: 700; text-transform: uppercase;
+      letter-spacing: .06em; color: var(--gray-3); margin-bottom: 6px;
+    }
+
+    /* ── Tone pills ── */
+    .tone-pills { display: flex; gap: 6px; }
+    .tone-pill {
+      flex: 1; padding: 7px 4px;
+      border: 1.5px solid var(--gray-4); border-radius: 8px;
+      background: #fff; font-size: 12px; font-weight: 600;
+      color: var(--gray-2); cursor: pointer; text-align: center;
+      transition: border-color .15s, background .15s, color .15s;
+    }
+    .tone-pill .tone-emoji { display: block; font-size: 16px; margin-bottom: 2px; }
+    .tone-pill:hover { border-color: var(--blue); color: var(--blue); }
+    .tone-pill.active { border-color: var(--blue); background: var(--blue-light); color: var(--blue); }
+
+    /* ── Action buttons row ── */
+    .action-row { display: flex; gap: 8px; }
+
+    .btn-generate {
+      flex: 1; padding: 11px;
+      background: var(--blue); color: #fff;
+      border: none; border-radius: 24px;
+      font-size: 14px; font-weight: 700; cursor: pointer;
+      display: flex; align-items: center; justify-content: center; gap: 6px;
+      transition: background .15s, transform .1s;
+    }
+    .btn-generate:hover    { background: var(--blue-dark); }
+    .btn-generate:active   { transform: scale(.98); }
+    .btn-generate:disabled { background: #93b8e6; cursor: not-allowed; transform: none; }
+
+    .btn-analyze {
+      flex: 1; padding: 11px;
+      background: #fff; color: var(--blue);
+      border: 1.5px solid var(--blue); border-radius: 24px;
+      font-size: 14px; font-weight: 700; cursor: pointer;
+      display: flex; align-items: center; justify-content: center; gap: 6px;
+      transition: background .15s, color .15s, transform .1s;
+    }
+    .btn-analyze:hover    { background: var(--blue-light); }
+    .btn-analyze:active   { transform: scale(.98); }
+    .btn-analyze:disabled { opacity: .45; cursor: not-allowed; transform: none; }
+
+    /* ── Status ── */
+    #gen-status {
+      display: flex; align-items: center; gap: 8px;
+      font-size: 13px; color: var(--gray-2); min-height: 20px;
+    }
+    #gen-status.error { color: var(--red); }
+
+    .spinner {
+      width: 16px; height: 16px;
+      border: 2px solid var(--gray-4); border-top-color: var(--blue);
+      border-radius: 50%; animation: spin .7s linear infinite; flex-shrink: 0;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* ── Note cards ── */
+    #messages { display: flex; flex-direction: column; gap: 10px; }
+
+    .card {
+      border: 1.5px solid var(--gray-4); border-radius: var(--radius);
+      overflow: hidden; transition: border-color .15s, box-shadow .15s;
+    }
+    .card:hover { border-color: var(--blue); box-shadow: 0 2px 10px rgba(10,102,194,.1); }
+    .card.over  { border-color: var(--red); }
+
+    .card-header {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 8px 12px; background: var(--gray-5); border-bottom: 1px solid var(--gray-4);
+    }
+    .card-label { font-size: 11px; font-weight: 700; color: var(--blue); text-transform: uppercase; letter-spacing: .05em; }
+    .card.over .card-label { color: var(--red); }
+    .char-count      { font-size: 11px; color: var(--gray-3); }
+    .char-count.over { color: var(--red); font-weight: 700; }
+
+    .card-body { padding: 12px; }
+    .card-text { font-size: 13px; line-height: 1.6; color: var(--gray-1); white-space: pre-wrap; word-break: break-word; margin: 0; }
+
+    .card-footer {
+      padding: 8px 12px; display: flex; justify-content: flex-end;
+      border-top: 1px solid var(--gray-4); background: #fafafa;
+    }
+    .btn-copy {
+      padding: 6px 18px; background: var(--blue); color: #fff;
+      border: none; border-radius: 16px; font-size: 12px; font-weight: 600;
+      cursor: pointer; transition: background .15s, transform .1s;
+    }
+    .btn-copy:hover  { background: var(--blue-dark); }
+    .btn-copy:active { transform: scale(.96); }
+    .btn-copy.copied { background: var(--green); }
+
+    /* ── Analysis card ── */
+    #analysis-container { display: flex; flex-direction: column; gap: 10px; }
+
+    .analysis-card {
+      border: 1.5px solid var(--gray-4); border-radius: var(--radius); overflow: hidden;
+    }
+    .analysis-card-header {
+      padding: 8px 12px; background: var(--gray-5);
+      border-bottom: 1px solid var(--gray-4);
+      font-size: 11px; font-weight: 700; color: var(--blue);
+      text-transform: uppercase; letter-spacing: .05em;
+      display: flex; align-items: center; gap: 6px;
+    }
+    .analysis-card-body {
+      padding: 12px; font-size: 13px; line-height: 1.65; color: var(--gray-1);
+    }
+    .analysis-card-body ul {
+      padding-left: 16px; display: flex; flex-direction: column; gap: 4px; margin-top: 4px;
+    }
+    .analysis-card-body li { line-height: 1.5; }
+    .analysis-card-body p  { margin-bottom: 6px; }
+    .analysis-card-body p:last-child { margin-bottom: 0; }
+
+    /* ── Regen ── */
+    .btn-regen {
+      width: 100%; padding: 8px; background: none;
+      border: 1.5px solid var(--blue); color: var(--blue);
+      border-radius: 20px; font-size: 13px; font-weight: 600;
+      cursor: pointer; transition: background .15s, color .15s;
+    }
+    .btn-regen:hover { background: var(--blue); color: #fff; }
+
+    /* ── Settings ── */
+    .settings-section { display: flex; flex-direction: column; gap: 8px; }
+    .settings-section h2 { font-size: 13px; font-weight: 700; }
+
+    .field { display: flex; flex-direction: column; gap: 4px; }
+    .field label { font-size: 12px; font-weight: 600; color: var(--gray-2); }
+    .field-row { display: flex; align-items: center; gap: 8px; }
+    .field-row input { flex: 1; }
+    .field input {
+      width: 100%; padding: 9px 11px;
+      border: 1.5px solid var(--gray-4); border-radius: 8px;
+      font-size: 12px; font-family: monospace; outline: none;
+      transition: border-color .15s;
+    }
+    .field input:focus { border-color: var(--blue); box-shadow: 0 0 0 3px rgba(10,102,194,.12); }
+
+    .btn-icon {
+      padding: 8px 10px; background: var(--gray-5);
+      border: 1.5px solid var(--gray-4); border-radius: 8px;
+      cursor: pointer; font-size: 14px; transition: background .15s; flex-shrink: 0;
+    }
+    .btn-icon:hover { background: var(--gray-4); }
+
+    .hint {
+      font-size: 12px; color: var(--gray-3); line-height: 1.5;
+      background: var(--gray-5); border-radius: 8px; padding: 10px 12px;
+    }
+    .hint a { color: var(--blue); text-decoration: none; }
+    .hint a:hover { text-decoration: underline; }
+
+    .btn-save {
+      padding: 10px; background: var(--blue); color: #fff;
+      border: none; border-radius: 20px; font-size: 14px; font-weight: 700;
+      cursor: pointer; transition: background .15s;
+    }
+    .btn-save:hover { background: var(--blue-dark); }
+
+    #save-status { font-size: 12px; min-height: 16px; }
+    #save-status.ok    { color: var(--green); }
+    #save-status.error { color: var(--red); }
+
+    hr { border: none; border-top: 1px solid var(--gray-4); }
+
+    .how-to { background: var(--gray-5); border-radius: 8px; padding: 12px 14px; }
+    .how-to h2 { font-size: 12px; font-weight: 700; margin-bottom: 8px; }
+    .how-to ol { padding-left: 16px; display: flex; flex-direction: column; gap: 4px; }
+    .how-to ol li { font-size: 12px; color: var(--gray-2); line-height: 1.4; }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="header-left">
+    <svg width="22" height="22" viewBox="0 0 24 24" fill="white">
+      <path d="M20 2H4c-1.1 0-2 .9-2 2v18l4-4h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2z"/>
+    </svg>
+    <div>
+      <h1>Note Generator</h1>
+      <p>Powered by Claude AI</p>
+    </div>
+  </div>
+  <div class="tab-pills">
+    <button class="tab-pill active" data-tab="generate">Generate</button>
+    <button class="tab-pill" data-tab="settings">Settings</button>
+  </div>
+</header>
+
+<!-- Generate Tab -->
+<div id="tab-generate" class="panel active">
+
+  <div id="not-on-linkedin">
+    <div class="big-icon">💼</div>
+    <p>Open a LinkedIn profile<br><strong>linkedin.com/in/…</strong><br>then come back here.</p>
+  </div>
+
+  <div id="profile-card">
+    <div class="profile-avatar" id="profile-avatar">?</div>
+    <div class="profile-info">
+      <strong id="profile-name"></strong>
+      <span class="headline" id="profile-title"></span>
+      <span class="company"  id="profile-company"></span>
+    </div>
+  </div>
+
+  <div>
+    <div class="section-label">Tone</div>
+    <div class="tone-pills">
+      <button class="tone-pill active" data-tone="friendly"><span class="tone-emoji">😊</span>Friendly</button>
+      <button class="tone-pill" data-tone="professional"><span class="tone-emoji">💼</span>Professional</button>
+      <button class="tone-pill" data-tone="brief"><span class="tone-emoji">⚡</span>Brief</button>
+    </div>
+  </div>
+
+  <div class="action-row">
+    <button class="btn-generate" id="btn-generate" disabled>
+      ✉ Write Notes
+    </button>
+    <button class="btn-analyze" id="btn-analyze" disabled>
+      🔍 Analyze Profile
+    </button>
+  </div>
+
+  <div id="gen-status"></div>
+  <div id="messages"></div>
+  <div id="analysis-container"></div>
+  <button class="btn-regen" id="btn-regen" style="display:none">↻ Try again</button>
+
+</div>
+
+<!-- Settings Tab -->
+<div id="tab-settings" class="panel">
+
+  <div class="settings-section">
+    <h2>Claude API Key</h2>
+    <div class="field">
+      <label for="api-key">Paste your key below</label>
+      <div class="field-row">
+        <input type="password" id="api-key" placeholder="sk-ant-api03-…" autocomplete="off" spellcheck="false" />
+        <button class="btn-icon" id="toggle-vis" title="Show/hide">👁</button>
+      </div>
+    </div>
+    <div class="hint">
+      Stored only in Chrome's local storage — sent exclusively to
+      <strong>api.anthropic.com</strong>.<br>
+      Get a key at <a href="https://console.anthropic.com/keys" target="_blank">console.anthropic.com</a>
+    </div>
+    <button class="btn-save" id="btn-save">Save Key</button>
+    <div id="save-status"></div>
+  </div>
+
+  <hr>
+
+  <div class="how-to">
+    <h2>How to use</h2>
+    <ol>
+      <li>Open any LinkedIn profile (<code>linkedin.com/in/…</code>)</li>
+      <li>Click <strong>Write Notes</strong> to generate connection messages</li>
+      <li>Click <strong>Analyze Profile</strong> for a deep AI analysis of the person</li>
+      <li>Copy and paste notes into LinkedIn's "Add a note" field</li>
+    </ol>
+  </div>
+
+</div>
+
+<script src="popup.js"></script>
+</body>
+</html>

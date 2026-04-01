@@ -1,0 +1,296 @@
+/* styles.css — injected into linkedin.com/in/* pages */
+/* All selectors are prefixed with ln- to avoid colliding with LinkedIn's own styles */
+
+/* ─── Floating Button ────────────────────────────────────────────────────── */
+
+#ln-note-btn {
+  position: fixed;
+  bottom: 28px;
+  right: 28px;
+  z-index: 9999;
+
+  display: flex;
+  align-items: center;
+  gap: 6px;
+
+  padding: 10px 16px;
+  background: #0a66c2;
+  color: #fff;
+  border: none;
+  border-radius: 24px;
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  box-shadow: 0 4px 12px rgba(10, 102, 194, 0.45);
+  transition: background 0.15s, transform 0.12s, box-shadow 0.15s;
+  user-select: none;
+}
+
+#ln-note-btn:hover {
+  background: #004182;
+  box-shadow: 0 6px 18px rgba(10, 102, 194, 0.5);
+  transform: translateY(-1px);
+}
+
+#ln-note-btn:active,
+#ln-note-btn.active {
+  background: #00305a;
+  transform: translateY(0);
+}
+
+#ln-note-btn svg {
+  flex-shrink: 0;
+}
+
+/* ─── Panel ──────────────────────────────────────────────────────────────── */
+
+#ln-note-panel {
+  position: fixed;
+  bottom: 28px;
+  right: 28px;
+  z-index: 10000;
+
+  width: 340px;
+  max-height: 78vh;
+
+  background: #fff;
+  border-radius: 12px;
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.18), 0 2px 8px rgba(0, 0, 0, 0.08);
+  border: 1px solid #e0e0e0;
+
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  font-size: 14px;
+  color: #1d2226;
+
+  /* Hidden by default */
+  opacity: 0;
+  transform: translateY(12px) scale(0.97);
+  pointer-events: none;
+  transition: opacity 0.2s ease, transform 0.2s ease;
+}
+
+#ln-note-panel.open {
+  opacity: 1;
+  transform: translateY(0) scale(1);
+  pointer-events: auto;
+}
+
+/* ─── Panel Header ───────────────────────────────────────────────────────── */
+
+#ln-panel-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 14px;
+  background: #0a66c2;
+  color: #fff;
+  flex-shrink: 0;
+}
+
+#ln-panel-title {
+  font-weight: 600;
+  font-size: 14px;
+  letter-spacing: 0.01em;
+}
+
+#ln-panel-close {
+  background: none;
+  border: none;
+  color: rgba(255, 255, 255, 0.85);
+  cursor: pointer;
+  font-size: 16px;
+  line-height: 1;
+  padding: 2px 4px;
+  border-radius: 4px;
+  transition: color 0.1s, background 0.1s;
+}
+
+#ln-panel-close:hover {
+  color: #fff;
+  background: rgba(255, 255, 255, 0.15);
+}
+
+/* ─── Profile Summary Strip ──────────────────────────────────────────────── */
+
+#ln-panel-profile {
+  flex-shrink: 0;
+}
+
+.ln-profile-summary {
+  padding: 8px 14px;
+  background: #f3f6f8;
+  border-bottom: 1px solid #e8e8e8;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.ln-profile-summary strong {
+  font-size: 13px;
+  color: #1d2226;
+}
+
+.ln-profile-summary span {
+  font-size: 12px;
+  color: #555;
+}
+
+/* ─── Panel Body ─────────────────────────────────────────────────────────── */
+
+#ln-panel-body {
+  padding: 12px 14px;
+  overflow-y: auto;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  /* Subtle scrollbar */
+  scrollbar-width: thin;
+  scrollbar-color: #ccc transparent;
+}
+
+#ln-panel-body::-webkit-scrollbar        { width: 4px; }
+#ln-panel-body::-webkit-scrollbar-track  { background: transparent; }
+#ln-panel-body::-webkit-scrollbar-thumb  { background: #ccc; border-radius: 2px; }
+
+/* ─── Status / Error ─────────────────────────────────────────────────────── */
+
+#ln-status {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  color: #555;
+  min-height: 20px;
+}
+
+#ln-status.ln-error,
+.ln-error {
+  color: #cc1016;
+  font-size: 13px;
+  line-height: 1.4;
+}
+
+/* Spinner */
+.ln-spinner {
+  width: 16px;
+  height: 16px;
+  border: 2px solid #d0d0d0;
+  border-top-color: #0a66c2;
+  border-radius: 50%;
+  animation: ln-spin 0.7s linear infinite;
+  flex-shrink: 0;
+}
+
+@keyframes ln-spin {
+  to { transform: rotate(360deg); }
+}
+
+/* ─── Message Cards ──────────────────────────────────────────────────────── */
+
+.ln-card {
+  background: #f8f9fa;
+  border: 1px solid #e2e5e8;
+  border-radius: 8px;
+  padding: 11px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  transition: border-color 0.15s;
+}
+
+.ln-card:hover {
+  border-color: #0a66c2;
+}
+
+.ln-card.over-limit {
+  border-color: #cc1016;
+  background: #fff5f5;
+}
+
+.ln-card-num {
+  font-size: 11px;
+  font-weight: 700;
+  color: #0a66c2;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.ln-card.over-limit .ln-card-num {
+  color: #cc1016;
+}
+
+.ln-card-text {
+  font-size: 13px;
+  line-height: 1.5;
+  color: #1d2226;
+  margin: 0;
+  word-break: break-word;
+}
+
+.ln-card-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.ln-char-count {
+  font-size: 11px;
+  color: #888;
+}
+
+.ln-char-count.ln-over {
+  color: #cc1016;
+  font-weight: 600;
+}
+
+.ln-copy-btn {
+  padding: 5px 14px;
+  background: #0a66c2;
+  color: #fff;
+  border: none;
+  border-radius: 16px;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.15s, transform 0.1s;
+}
+
+.ln-copy-btn:hover  { background: #004182; }
+.ln-copy-btn:active { transform: scale(0.96); }
+
+.ln-copy-btn.copied {
+  background: #057642;
+}
+
+/* ─── Footer ─────────────────────────────────────────────────────────────── */
+
+#ln-panel-footer {
+  padding: 8px 14px;
+  border-top: 1px solid #eee;
+  flex-shrink: 0;
+  display: flex;
+  justify-content: flex-end;
+}
+
+#ln-regenerate {
+  background: none;
+  border: 1px solid #0a66c2;
+  color: #0a66c2;
+  padding: 5px 14px;
+  border-radius: 16px;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.15s, color 0.15s;
+}
+
+#ln-regenerate:hover {
+  background: #0a66c2;
+  color: #fff;
+}
